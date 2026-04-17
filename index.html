@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHRASEBOOK: China Travel 🇨🇳</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&family=Noto+Sans+SC:wght@400;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --primary: #f97316;
+            --primary-dark: #ea580c;
+            --bg-gradient: linear-gradient(135deg, #fffcf9 0%, #ffedd5 100%);
+        }
+
+        body {
+            font-family: 'Prompt', 'Noto Sans SC', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            color: #1e293b;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .category-tab {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .category-tab.active {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+            transform: translateY(-2px);
+        }
+
+        ::-webkit-scrollbar {
+            height: 4px;
+            width: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #fdba74;
+            border-radius: 10px;
+        }
+
+        .phrase-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .phrase-card:active {
+            transform: scale(0.97);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+    </style>
+</head>
+
+<body class="pb-24">
+
+    <!-- Header -->
+    <header class="bg-orange-500 text-white pt-10 pb-16 px-6 rounded-b-[3rem] shadow-2xl relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-32 h-32 bg-orange-400 rounded-full -mr-10 -mt-10 opacity-50 blur-2xl">
+        </div>
+        <div class="absolute bottom-0 left-0 w-24 h-24 bg-orange-600 rounded-full -ml-8 -mb-8 opacity-30 blur-xl"></div>
+
+        <div class="relative z-10 max-w-lg mx-auto flex justify-between items-start">
+            <div>
+                <h1 class="text-3xl font-extrabold tracking-tight mb-2">เที่ยวจีน... <br><span
+                        class="text-orange-100">ไม่ต้องง้อล่าม!</span></h1>
+                <p class="text-orange-100 opacity-90 text-sm font-light">รวมประโยคเด็ด ฟังเสียงได้ สแกนง่ายบนมือถือ</p>
+            </div>
+            <button onclick="showQRCode()"
+                class="bg-white/20 hover:bg-white/30 p-3 rounded-2xl backdrop-blur-md transition-colors border border-white/20 shadow-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-lg mx-auto px-4 -mt-8 relative z-20">
+        <!-- Search & Categories Container -->
+        <div class="space-y-6">
+            <!-- Search Bar -->
+            <div class="glass p-2 rounded-2xl shadow-xl border-white/60">
+                <div class="relative">
+                    <input type="text" id="searchInput" placeholder="ค้นหาประโยค เช่น 'ลดราคา', 'ห้องน้ำ'..."
+                        class="w-full bg-white/50 border-none rounded-xl py-4 pl-12 pr-4 focus:ring-2 focus:ring-orange-400 outline-none transition-all placeholder:text-slate-400 text-slate-700">
+                    <svg class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                        xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Category Selector -->
+            <div class="flex overflow-x-auto gap-3 pb-2 scroll-smooth no-scrollbar" id="categoryTabs">
+                <!-- TABS INJECTED BY JS -->
+            </div>
+        </div>
+
+        <!-- Phrase List -->
+        <div class="mt-6 space-y-4 pb-10" id="phraseList">
+            <!-- CARDS INJECTED BY JS -->
+        </div>
+    </main>
+
+    <!-- QR Code Modal -->
+    <div id="qrModal"
+        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-6">
+        <div class="glass bg-white p-8 rounded-[2.5rem] shadow-2xl max-w-xs w-full text-center border-white">
+            <h3 class="text-xl font-bold mb-2">สแกนเพื่อใช้งานบนมือถือ</h3>
+            <p class="text-slate-500 text-sm mb-6">พกพาประโยคภาษาจีนติดตัวไปทุกที่</p>
+            <div id="qrcode"
+                class="flex justify-center mb-6 bg-white p-4 rounded-3xl shadow-inner border border-slate-100"></div>
+            <button onclick="hideQRCode()"
+                class="w-full bg-slate-800 text-white py-4 rounded-2xl font-bold hover:bg-slate-700 transition-colors">ปิดหน้าต่าง</button>
+        </div>
+    </div>
+
+    <script>
+        const phraseData = [
+            { category: 'ทั่วไป 🏠', chinese: '你好', pinyin: 'Nǐ hǎo', thai: 'สวัสดี' },
+            { category: 'ทั่วไป 🏠', chinese: '谢谢', pinyin: 'Xièxiè', thai: 'ขอบคุณ' },
+            { category: 'ทั่วไป 🏠', chinese: '对不起', pinyin: 'Duìbuqǐ', thai: 'ขอโทษ' },
+            { category: 'ทั่วไป 🏠', chinese: '没关系', pinyin: 'Méiguānxi', thai: 'ไม่เป็นไร' },
+            { category: 'ทั่วไป 🏠', chinese: '我不要', pinyin: 'Wǒ búyào', thai: 'ฉันไม่เอา' },
+            { category: 'ทั่วไป 🏠', chinese: '我听不懂', pinyin: 'Wǒ tīng bù dǒng', thai: 'ฉันฟังไม่รู้เรื่อง' },
+            { category: 'ทั่วไป 🏠', chinese: '这里有WiFi吗？', pinyin: 'Zhèlǐ yǒu WiFi ma?', thai: 'ที่นี่มีไวไฟไหม?' },
+
+            { category: 'ร้านอาหาร 🍜', chinese: '菜单', pinyin: 'Càidān', thai: 'เมนู' },
+            { category: 'ร้านอาหาร 🍜', chinese: '买单', pinyin: 'Mǎidān', thai: 'เช็คบิล' },
+            { category: 'ร้านอาหาร 🍜', chinese: '不要辣', pinyin: 'Búyào là', thai: 'ไม่เผ็ด' },
+            { category: 'ร้านอาหาร 🍜', chinese: '微辣', pinyin: 'Wēi là', thai: 'เผ็ดนิดหน่อย' },
+            { category: 'ร้านอาหาร 🍜', chinese: '冰水', pinyin: 'Bīngshuǐ', thai: 'น้ำแข็ง/น้ำเย็น' },
+            { category: 'ร้านอาหาร 🍜', chinese: '勺子', pinyin: 'Sháozi', thai: 'ช้อน' },
+            { category: 'ร้านอาหาร 🍜', chinese: '筷子', pinyin: 'Kuàizi', thai: 'ตะเกียบ' },
+            { category: 'ร้านอาหาร 🍜', chinese: '这个很好吃', pinyin: 'Zhège hěn hǎochī', thai: 'อันนี้อร่อยมาก' },
+
+            { category: 'โรงแรม 🏨', chinese: '我预订了房间', pinyin: 'Wǒ yùdìngle fángjiān', thai: 'ฉันจองห้องไว้แล้ว' },
+            { category: 'โรงแรม 🏨', chinese: '办入住', pinyin: 'Bàn rùzhù', thai: 'เช็คอิน' },
+            { category: 'โรงแรม 🏨', chinese: '办退房', pinyin: 'Bàn tuìfáng', thai: 'เช็คเอาท์' },
+            { category: 'โรงแรม 🏨', chinese: '热水', pinyin: 'Rèshuǐ', thai: 'น้ำร้อน' },
+            { category: 'โรงแรม 🏨', chinese: '吹风机', pinyin: 'Chuīfēngjī', thai: 'ไดร์เป่าผม' },
+
+            { category: 'การเดินทาง 🚕', chinese: '我要去这个地址', pinyin: 'Wǒ yào qù zhège dìzhǐ', thai: 'ฉันต้องการไปที่อยู่นี้' },
+            { category: 'การเดินทาง 🚕', chinese: '打表吗？', pinyin: 'Dǎbiǎo ma?', thai: 'กดมิเตอร์ไหม?' },
+            { category: 'การเดินทาง 🚕', chinese: '地铁站', pinyin: 'Dìtiě zhàn', thai: 'สถานีรถไฟใต้ดิน' },
+            { category: 'การเดินทาง 🚕', chinese: '机场', pinyin: 'Jīchǎng', thai: 'สนามบิน' },
+            { category: 'การเดินทาง 🚕', chinese: '厕所在哪儿？', pinyin: 'Cèsuǒ zài nǎr?', thai: 'ห้องน้ำอยู่ที่ไหน?' },
+
+            { category: 'ช้อปปิ้ง 🛍️', chinese: '多少钱？', pinyin: 'Duōshǎo qián?', thai: 'ราคาเท่าไหร่?' },
+            { category: 'ช้อปปิ้ง 🛍️', chinese: '便宜一点可以吗？', pinyin: 'Piányí yīdiǎn kěyǐ ma?', thai: 'ลดหน่อยได้ไหม?' },
+            { category: 'ช้อปปิ้ง 🛍️', chinese: '太贵了', pinyin: 'Tài guìle', thai: 'แพงเกินไปแล้ว' },
+            { category: 'ช้อปปิ้ง 🛍️', chinese: '我要这个', pinyin: 'Wǒ yào zhège', thai: 'เอาอันนี้' },
+            { category: 'ช้อปปิ้ง 🛍️', chinese: '可以用支付宝吗？', pinyin: 'Kěyǐ yòng Zhīfùbǎo ma?', thai: 'ใช้ Alipay ได้ไหม?' },
+
+            { category: 'ฉุกเฉิน 🚨', chinese: '救命！', pinyin: 'Jiùmìng!', thai: 'ช่วยด้วย!' },
+            { category: 'ฉุกเฉิน 🚨', chinese: '我的护照丢了', pinyin: 'Wǒ de hùzhào diūle', thai: 'พาสปอร์ตฉันหาย' },
+            { category: 'ฉุกเฉิน 🚨', chinese: '我想去医院', pinyin: 'Wǒ xiǎng qù yīyuàn', thai: 'ฉันอยากไปโรงพยาบาล' },
+            { category: 'ฉุกเฉิน 🚨', chinese: '报警', pinyin: 'Bàojǐng', thai: 'แจ้งตำรวจ' }
+        ];
+
+        let currentCategory = 'ทั้งหมด ✨';
+        const categories = ['ทั้งหมด ✨', ...new Set(phraseData.map(p => p.category))];
+
+        const phraseList = document.getElementById('phraseList');
+        const categoryTabs = document.getElementById('categoryTabs');
+        const searchInput = document.getElementById('searchInput');
+
+        function init() {
+            renderCategories();
+            renderPhrases();
+
+            searchInput.addEventListener('input', () => {
+                renderPhrases(searchInput.value);
+            });
+
+            // Init QR Code
+            new QRCode(document.getElementById("qrcode"), {
+                text: window.location.href,
+                width: 200,
+                height: 200,
+                colorDark: "#1e293b",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        function renderCategories() {
+            categoryTabs.innerHTML = categories.map(cat => `
+                <button onclick="setCategory('${cat}')" 
+                    class="category-tab whitespace-nowrap px-6 py-3 rounded-2xl glass font-semibold shadow-sm text-sm
+                    ${currentCategory === cat ? 'active' : 'text-slate-600 hover:bg-white/80'}">
+                    ${cat}
+                </button>
+            `).join('');
+        }
+
+        function setCategory(cat) {
+            currentCategory = cat;
+            renderCategories();
+            renderPhrases(searchInput.value);
+        }
+
+        function renderPhrases(search = '') {
+            const filtered = phraseData.filter(p => {
+                const matchCategory = currentCategory === 'ทั้งหมด ✨' || p.category === currentCategory;
+                const matchSearch = p.chinese.includes(search) ||
+                    p.pinyin.toLowerCase().includes(search.toLowerCase()) ||
+                    p.thai.includes(search);
+                return matchCategory && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                phraseList.innerHTML = `<div class="text-center py-20 text-slate-400">ไม่พบข้อมูลที่ค้นหา... 🔍</div>`;
+                return;
+            }
+
+            phraseList.innerHTML = filtered.map((p, index) => `
+                <div class="glass phrase-card p-6 rounded-3xl shadow-lg border-white/50 animate-fade-in" style="animation-delay: ${index * 0.05}s">
+                    <div class="flex justify-between items-start gap-4">
+                        <div class="flex-1">
+                            <span class="text-[10px] font-bold text-orange-400 px-2 py-1 bg-orange-50 rounded-lg mb-2 inline-block uppercase tracking-wider">${p.category}</span>
+                            <h3 class="text-3xl font-bold text-slate-800 mb-1 leading-tight">${p.chinese}</h3>
+                            <p class="text-orange-600 font-semibold text-lg mb-4 italic">${p.pinyin}</p>
+                            <div class="h-[1px] bg-slate-100 mb-4"></div>
+                            <p class="text-slate-600 text-lg">${p.thai}</p>
+                        </div>
+                        <button onclick="speak('${p.chinese}')"
+                            class="bg-orange-500 hover:bg-orange-600 text-white p-5 rounded-3xl shadow-lg shadow-orange-200 active:scale-90 transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'zh-CN';
+                utterance.rate = 0.8; // Slightly slower for better understanding
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert('อุปกรณ์ของคุณไม่รองรับการออกเสียงอัตโนมัติ');
+            }
+        }
+
+        function showQRCode() {
+            document.getElementById('qrModal').classList.remove('hidden');
+        }
+
+        function hideQRCode() {
+            document.getElementById('qrModal').classList.add('hidden');
+        }
+
+        init();
+    </script>
+</body>
+
+</html>
