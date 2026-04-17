@@ -31,7 +31,27 @@
             border: 1px solid rgba(255, 255, 255, 0.4);
         }
 
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        #categoryTabs {
+            scroll-snap-type: x mandatory;
+            user-select: none;
+            cursor: grab;
+        }
+
+        #categoryTabs:active {
+            cursor: grabbing;
+        }
+
         .category-tab {
+            scroll-snap-align: center;
             transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
@@ -205,6 +225,32 @@
                 renderPhrases(searchInput.value);
             });
 
+            // Mouse Drag to Scroll
+            const slider = document.getElementById('categoryTabs');
+            let isDown = false;
+            let startX;
+            let scrollLeft;
+
+            slider.addEventListener('mousedown', (e) => {
+                isDown = true;
+                slider.classList.add('active');
+                startX = e.pageX - slider.offsetLeft;
+                scrollLeft = slider.scrollLeft;
+            });
+            slider.addEventListener('mouseleave', () => {
+                isDown = false;
+            });
+            slider.addEventListener('mouseup', () => {
+                isDown = false;
+            });
+            slider.addEventListener('mousemove', (e) => {
+                if (!isDown) return;
+                e.preventDefault();
+                const x = e.pageX - slider.offsetLeft;
+                const walk = (x - startX) * 2; // Scroll speed
+                slider.scrollLeft = scrollLeft - walk;
+            });
+
             // Init QR Code
             new QRCode(document.getElementById("qrcode"), {
                 text: window.location.href,
@@ -230,6 +276,12 @@
             currentCategory = cat;
             renderCategories();
             renderPhrases(searchInput.value);
+
+            // Scroll active tab to center
+            const activeTab = document.querySelector('.category-tab.active');
+            if (activeTab) {
+                activeTab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
         }
 
         function renderPhrases(search = '') {
